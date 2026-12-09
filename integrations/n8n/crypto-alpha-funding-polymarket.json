@@ -1,0 +1,107 @@
+{
+  "name": "x402 Crypto Alpha: Hyperliquid Funding & Polymarket Scanner",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 4
+            }
+          ]
+        }
+      },
+      "id": "trigger-4h",
+      "name": "Every 4 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://kirill-x402-api-hub.srbrkirill.workers.dev/v1/feeds/hyperliquid-funding?sort=apr&min_oi_usd=100000&limit=10",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Feed-Key",
+              "value": "={{ $env.X402_FEED_KEY }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fetch-hl",
+      "name": "Fetch Hyperliquid Funding",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 200]
+    },
+    {
+      "parameters": {
+        "url": "https://kirill-x402-api-hub.srbrkirill.workers.dev/v1/feeds/polymarket-alpha?mode=all&min_liquidity=10000&limit=10",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Feed-Key",
+              "value": "={{ $env.X402_FEED_KEY }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fetch-pm",
+      "name": "Fetch Polymarket Alpha",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "const hl = $('Fetch Hyperliquid Funding').first().json;\nconst pm = $('Fetch Polymarket Alpha').first().json;\nconst topHl = (hl.opportunities || hl.markets || []).slice(0, 3).map(m => `${m.symbol || m.coin}: ${m.funding_apr_pct ?? m.apr_pct ?? '?'}%`).join(' | ');\nconst topPm = (pm.markets || []).slice(0, 3).map(m => `${(m.question || '').slice(0, 48)} (${m.yes_price ?? '?'})`).join(' | ');\nreturn [{ json: { text: `Crypto Alpha Pulse\\nHL Funding: ${topHl || 'n/a'}\\nPolymarket: ${topPm || 'n/a'}`, hl, pm } }];"
+      },
+      "id": "build-alert",
+      "name": "Build Alpha Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.WEBHOOK_ALERT_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text }) }}",
+        "options": {}
+      },
+      "id": "post-alert",
+      "name": "Post to Webhook (Slack/Telegram)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [960, 300]
+    }
+  ],
+  "connections": {
+    "Every 4 Hours": {
+      "main": [
+        [
+          { "node": "Fetch Hyperliquid Funding", "type": "main", "index": 0 },
+          { "node": "Fetch Polymarket Alpha", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Fetch Hyperliquid Funding": {
+      "main": [[{ "node": "Build Alpha Summary", "type": "main", "index": 0 }]]
+    },
+    "Fetch Polymarket Alpha": {
+      "main": [[{ "node": "Build Alpha Summary", "type": "main", "index": 0 }]]
+    },
+    "Build Alpha Summary": {
+      "main": [[{ "node": "Post to Webhook (Slack/Telegram)", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

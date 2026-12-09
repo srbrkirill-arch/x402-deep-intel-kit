@@ -1,0 +1,52 @@
+{
+  "name": "@srbrkirill-arch/x402-deep-intel",
+  "version": "1.0.0",
+  "description": "Zero-dependency SDK, CLI, GitHub Action, n8n workflows, OpenClaw skill, and ElizaOS plugin for 45 pay-per-call USA, China, Crypto Security & Live Alpha APIs over x402 (Base USDC) or X-Feed-Key.",
+  "type": "module",
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "bin": {
+    "x402-intel": "./bin/cli.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    },
+    "./elizaos": "./integrations/elizaos/plugin.mjs"
+  },
+  "files": [
+    "src/",
+    "bin/",
+    "integrations/",
+    "skills/",
+    "action.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/kit.test.mjs"
+  },
+  "keywords": [
+    "x402",
+    "mcp",
+    "ai-agents",
+    "base",
+    "usdc",
+    "sec-edgar",
+    "n8n",
+    "elizaos",
+    "github-action",
+    "defi"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/srbrkirill-arch/x402-deep-intel-kit.git"
+  },
+  "homepage": "https://github.com/srbrkirill-arch/x402-deep-intel-kit",
+  "author": "srbrkirill-arch <srbrkirill@gmail.com>",
+  "license": "MIT"
+}

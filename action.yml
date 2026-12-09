@@ -1,0 +1,42 @@
+name: "x402 Deep Intel Security & Market Check"
+description: "Run automated supply-chain CVE, CISA KEV, prompt-injection, email auth, token security, or live alpha feed checks via Kirill x402 API Hub."
+author: "srbrkirill-arch"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  check:
+    description: "Check type: feeds-preview, oss-package-risk, cisa-kev-exploits, prompt-injection-scan, email-auth-deep, token-deep-security, or sec-edgar-filings."
+    required: false
+    default: "feeds-preview"
+  params_json:
+    description: "JSON object of query parameters for the selected check (e.g. {\"name\":\"lodash\",\"ecosystem\":\"npm\"})."
+    required: false
+    default: "{}"
+  feed_key:
+    description: "Optional Prepaid Agent Feed Pass key (X-Feed-Key, minted via POST /v1/feeds/pass)."
+    required: false
+    default: ""
+  fail_on_high_risk:
+    description: "Set to 'true' to fail the workflow step when high/critical risk is detected."
+    required: false
+    default: "false"
+  base_url:
+    description: "Base URL for Kirill x402 API Hub."
+    required: false
+    default: "https://kirill-x402-api-hub.srbrkirill.workers.dev"
+
+outputs:
+  status:
+    description: "HTTP status returned by the API (200 or 402)."
+  risk_level:
+    description: "Computed risk classification (low, medium, high, payment_required, error)."
+  result_json:
+    description: "Full JSON payload returned by the hub."
+  payment_required_usd:
+    description: "USD price quoted in HTTP 402 header if unpaid."
+
+runs:
+  using: "node20"
+  main: "src/github-action.mjs"
